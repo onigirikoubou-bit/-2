@@ -2186,6 +2186,7 @@ function showDiagnosis(map) {
 // カテゴリ判定の共通関数
 function getFigureData(type) {
     switch(type) {
+        case 'pickup':          return window.PICKUP_FIGURES;
         case 'sengoku':    return window.SENGOKU_FIGURES;
         case 'edo':        return window.EDO_CULTURE_FIGURES;
         case 'entertainer': return window.ENTERTAINER_FIGURES;
