@@ -10,6 +10,8 @@ window.ROYAL_FIGURES = [
     { "name": "悠仁親王", "birth": "2006-09-06", "death": "", "description": "秋篠宮家の長男。皇位継承順位第2位。" },
     { "name": "佳子内親王", "birth": "1994-12-29", "death": "", "description": "秋篠宮家の次女。" },
     { "name": "愛子内親王", "birth": "2001-12-01", "death": "", "description": "天皇陛下のご長女。敬宮愛子内親王。" },
+    { "name": "小室圭", "birth": "1991-10-05", "death": "", "description": "" },
+    { "name": "小室眞子", "birth": "1991-10-23", "death": "", "description": "" },
     { "name": " ", "birth": "", "death": "", "description": "" }, // これが「空行」になります
     { "name": "三笠宮崇仁親王", "birth": "1915-12-02", "death": "2016-10-27", "description": "昭和天皇の弟宮。歴史学者としても高名。" },
     { "name": "三笠宮妃百合子", "birth": "1923-06-04", "death": "", "description": "三笠宮崇仁親王妃。" },
@@ -20,5 +22,9 @@ window.ROYAL_FIGURES = [
     { "name": "桂宮宜仁親王", "birth": "1948-02-11", "death": "2014-06-08", "description": "三笠宮崇仁親王の次男。" },
     { "name": "高円宮憲仁親王", "birth": "1954-12-29", "death": "2002-11-21", "description": "三笠宮崇仁親王の三男。" },
     { "name": "高円宮妃久子", "birth": "1953-07-10", "death": "", "description": "高円宮憲仁親王妃。" },
-    { "name": "承子女王", "birth": "1986-03-08", "death": "", "description": "高円宮憲仁親王の長女。" }
+    { "name": "承子女王", "birth": "1986-03-08", "death": "", "description": "高円宮憲仁親王の長女。" },
+    { "name": " ", "birth": "", "death": "", "description": "" }, // これが「空行」になります
+    { "name": "エリザベス女王", "birth": "1926-04-21", "death": "2022-09-08", "description": "" },
+    { "name": "チャールズ国王", "birth": "1948-11-14", "death": "", "description": "" },
+    { "name": "カミラ王妃", "birth": "1947-07-17", "death": "", "description": "イギリス国王妃" }
 ];
