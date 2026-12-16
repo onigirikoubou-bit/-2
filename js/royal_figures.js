@@ -26,5 +26,6 @@ window.ROYAL_FIGURES = [
     { "name": " ", "birth": "", "death": "", "description": "" }, // これが「空行」になります
     { "name": "エリザベス女王", "birth": "1926-04-21", "death": "2022-09-08", "description": "" },
     { "name": "チャールズ国王", "birth": "1948-11-14", "death": "", "description": "" },
-    { "name": "カミラ王妃", "birth": "1947-07-17", "death": "", "description": "イギリス国王妃" }
+    { "name": "カミラ王妃", "birth": "1947-07-17", "death": "", "description": "イギリス国王妃" },
+    { "name": "ダイアナ妃", "birth": "1961-07-01", "death": "1997-08-31", "description": "イギリス元国王妃。墓殺格、干支双連格" }
 ];

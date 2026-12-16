@@ -4,7 +4,7 @@ window.PICKUP_FIGURES = [
     { "name": "大谷翔平", "birth": "1994-07-05", "death": "", "description": "三奇格" },
     { "name": "乙武洋匡", "birth": "1976-04-06", "death": "", "description": "却下崩壊・妻妾同宮" },
     { "name": "香川照之", "birth": "1965-12-07", "death": "", "description": "九代目 市川中車" },
-    { "name": "川上慶子", "birth": "19xx-xx-xx", "death": "", "description": "日航機生存者" },
+    { "name": "川上慶子", "birth": "1972-12-22", "death": "", "description": "日航機生存者。従官格、殺印相生格、官禄同座、七殺格、冲禄格、地支一気格(準)、天干二重干合" },
     { "name": "神田沙也加", "birth": "1986-10-01", "death": "2021-12-18", "description": "要星＝玉堂。守護神透干" },
     { "name": "小泉純一郎", "birth": "1942-01-08", "death": "", "description": "三合会局・天干一気格・支合後に金性一気格" },
     { "name": "小林麻央", "birth": "1982-7-21", "death": "2017-06-22", "description": "守護神干合" },
