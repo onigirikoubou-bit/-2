@@ -12,7 +12,7 @@ window.PICKUP_FIGURES = [
     { "name": "さかなクン", "birth": "1975-08-06", "death": "", "description": "生月中殺" },
     { "name": "さくらももこ", "birth": "1965-05-08", "death": "2018-08-15", "description": "冲禄格" },
     { "name": "笹井芳樹", "birth": "1962-03-05", "death": "2014-08-05", "description": "スタップ細胞、理研センター長。一気生成格・天干一気格・地支一気格" },
-    { "name": "菅義偉", "birth": "1948-12-06", "death": "", "description": "準水性一気格" },
+    { "name": "菅義偉", "birth": "1948-12-06", "death": "", "description": "準水性一気格・北方三位・妾妻同宮" },
     { "name": "高畑裕太", "birth": "1993-09-13", "death": "", "description": "大谷亮介、高畑淳子の息子。従財格一点破格・地支一気格" },
     { "name": "立花孝志", "birth": "1967-08-15", "death": "", "description": "墓殺格・NHK党" },
     { "name": "田中角栄", "birth": "1918-05-04", "death": "1993-12-16", "description": "忌神帝王・雲龍型・午亥暗合双連・殺印相生格一点破格" },
@@ -27,5 +27,5 @@ window.PICKUP_FIGURES = [
     { "name": "松田聖子", "birth": "1962-03-10", "death": "", "description": "宿命二中殺・（干合後）木性一気格一点破格、虚気完全格" },
     { "name": "三浦和義", "birth": "1947-07-27", "death": "2008-10-11", "description": "ロス疑惑・生日中殺・天干一気格・天干二重干合" },
     { "name": "三浦春馬", "birth": "1990-04-05", "death": "2020-07-18", "description": "井蘭叉格・天干一気格" },
-    { "name": "向井千秋", "birth": "1962-05-06", "death": "", "description": "日本人女性初の宇宙飛行士" }
+    { "name": "向井千秋", "birth": "1962-05-06", "death": "", "description": "日本人女性初の宇宙飛行士。互換中殺" }
 ];
