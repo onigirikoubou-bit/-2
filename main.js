@@ -1957,22 +1957,24 @@ function showList(type) {
     html += `</ul>`;
     displayArea.innerHTML = html;
 
-    // 枠内リストを先頭へ戻す
+// 1. 枠内リストを先頭へ戻す（描画直後＋次フレームで二重に保証）
     const area = document.getElementById('figure-display-area');
     if (area) {
         area.scrollTop = 0;
     }
 
-    // エリア自体を画面上側へ移動（描画後に1回実行）
+    // 2. カテゴリエリア自体を画面上側へ移動（スマホ向けに少し余裕を持たせる）
     const section = document.querySelector('.bottom-category-area');
-    if (section) {
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                if (area) area.scrollTop = 0;
+    requestAnimationFrame(() => {
+        if (area) area.scrollTop = 0;
+
+        setTimeout(() => {
+            if (area) area.scrollTop = 0;
+            if (section) {
                 section.scrollIntoView({ block: 'start', behavior: 'auto' });
-            }, 50);
-        });
-    }
+            }
+        }, 120);
+    });
 }
 
 function reflectData(name, type) {
