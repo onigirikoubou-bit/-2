@@ -1957,64 +1957,66 @@ function showList(type) {
     html += `</ul>`;
     displayArea.innerHTML = html;
 
-// 1. 枠内リストを先頭へ戻す（描画直後＋次フレームで二重に保証）
+    // 枠内リストを先頭へ戻す
     const area = document.getElementById('figure-display-area');
     if (area) {
         area.scrollTop = 0;
     }
 
-    // 2. カテゴリエリア自体を画面上側へ移動（スマホ向けに少し余裕を持たせる）
+    // エリア自体を画面上側へ移動（描画後に1回実行）
     const section = document.querySelector('.bottom-category-area');
-    requestAnimationFrame(() => {
-        if (area) area.scrollTop = 0;
-
-        setTimeout(() => {
-            if (area) area.scrollTop = 0;
-            if (section) {
+    if (section) {
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                if (area) area.scrollTop = 0;
                 section.scrollIntoView({ block: 'start', behavior: 'auto' });
-            }
-        }, 120);
-    });
+            }, 50);
+        });
+    }
 }
 
 function reflectData(name, type) {
     // 共通関数でデータを取得
-    const areaBefore = document.getElementById('figure-display-area');
-    const savedScrollTop = areaBefore ? areaBefore.scrollTop : 0;
+    const data = getFigureData(type);
+    const item = data ? data.find(i => i.name === name) : null;
 
+    if (!item || !item.birth) return;
+
+    // ① 退避（入力・計算の前に今のスクロール位置を控える）
+    const area = document.getElementById('figure-display-area');
+    const savedScrollTop = area ? area.scrollTop : 0;
+
+    const parts = item.birth.split('-');
+    document.getElementById('year-input').value = parts[0];
+    document.getElementById('month-input').value = parseInt(parts[1], 10);
+    document.getElementById('day-input').value = parseInt(parts[2], 10);
+    document.getElementById('comment-input').value = item.name;
+
+    // ② 計算・描画
     if (typeof performCalculation === 'function') {
         performCalculation();
     }
 
-    const restoreListScroll = () => {
-        const area = document.getElementById('figure-display-area');
-        if (area && savedScrollTop > 0) {
-            area.scrollTop = savedScrollTop;
-        }
-    };
+    // ③ 復元（描画が終わったあとにメモした位置へ戻す）＋ 命式エリアへ移動
+    const meishikiArea =
+        document.getElementById('result-area') ||
+        document.getElementById('meishiki-area') ||
+        document.querySelector('.result-area');
 
-    // 1. 計算直後の再描画で 0 に戻されるのを防ぐ
     requestAnimationFrame(() => {
-        restoreListScroll();
+        if (area) area.scrollTop = savedScrollTop;
 
-        // 2. 命式エリアへ移動したあとも、もう一度リスト枠内を復元
         setTimeout(() => {
-            const meishikiArea =
-                document.getElementById('result-area') ||
-                document.getElementById('meishiki-area') ||
-                document.querySelector('.result-area');
+            if (area) area.scrollTop = savedScrollTop;
 
             if (meishikiArea) {
-                meishikiArea.scrollIntoView({ block: 'start', behavior: 'auto' });
+                meishikiArea.scrollIntoView({ block: 'start', behavior: 'smooth' });
             } else {
-                window.scrollTo({ top: 0, behavior: 'auto' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
-
-            restoreListScroll();
         }, 50);
     });
-    
-} // ← reflectData の閉じカッコ
+}
 
 // 過去履歴ボタンから呼び出される関数
 
