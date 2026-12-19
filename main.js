@@ -694,107 +694,58 @@ if (shugoshinArea && shugoshinContent && shugoInfo) {
     let kijiToukan = false;
 
     if (shugoInfo) {
-        const tenkanList = [nenkan, gekkan, nikkan].filter(Boolean);
+        const pillarData = [
+            { key: '年', kan: nenkanChar, shi: typeof nenshi !== 'undefined' ? nenshi : '' },
+            { key: '月', kan: gekkanChar, shi: typeof gesshi !== 'undefined' ? gesshi : '' },
+            { key: '日', kan: nikkanChar, shi: typeof nishi !== 'undefined' ? nishi : '' }
+        ];
 
-        const getStarForPillar = (pillarKan, pillarShi) => {
-            const fullEto = pillarKan + pillarShi;
-            if (typeof findJuni === 'function') {
-                let res = findJuni(fullEto);
-                if (res && res !== '--') return res;
-                res = findJuni(pillarShi);
-                if (res && res !== '--') return res;
-            }
-            if (window.JUNI_IMAGE_TABLE) {
-                let row = window.JUNI_IMAGE_TABLE.find(r => r[safeNikkan] === pillarShi || r['eto'] === fullEto);
-                if (row && row.star) return row.star;
-            }
-            return "--";
-        };
+        // 該当する「すべての柱」を評価して返す関数
+        const evaluateGodAllPillars = (targetGod, isKiji = false) => {
+            if (!targetGod) return { toukan: false, teiou: false };
 
-        const pillarData = {
-            '年': { kan: nenkan, shi: typeof nenshi !== 'undefined' ? nenshi : '' },
-            '月': { kan: gekkan, shi: typeof gesshi !== 'undefined' ? gesshi : '' },
-            '日': { kan: nikkanChar, shi: typeof nishi !== 'undefined' ? nishi : '' }
-        };
-
-        const evaluateGodWithRootCheck = (targetGod, isKiji = false) => {
-            if (!targetGod) return { exists: false, pillar: null, valid: false, isBogo: false };
-            
-            let matchedPillar = null;
-            let foundKan = null;
-            let foundShi = null;
             const targetGogyo = getG(targetGod) || targetGod;
+            let hasToukan = false;
+            let hasTeiou = false;
 
-            for (const [pKey, pVal] of Object.entries(pillarData)) {
-                const kanFirstChar = pVal.kan ? pVal.kan.charAt(0) : "";
-                if (pVal.kan === targetGod || kanFirstChar === targetGod || getG(kanFirstChar) === targetGogyo || getG(pVal.kan) === targetGogyo) {
-                    matchedPillar = pKey;
-                    foundKan = kanFirstChar;
-                    foundShi = pVal.shi;
-                    break;
+            for (const p of pillarData) {
+                if (!p.kan) continue;
+                const kanGogyo = getG(p.kan);
+                const isMatch = (p.kan === targetGod || kanGogyo === targetGogyo);
+                if (!isMatch) continue;
+
+                // 透干している（天干に存在する）
+                hasToukan = true;
+
+                const shiGogyo = getG(p.shi);
+                const isSameGogyo = (kanGogyo && shiGogyo && kanGogyo === shiGogyo);
+                const isBogo = isKiji && (p.kan === '戊' && p.shi === '午');
+
+                // 干合の有無にかかわらず、地支が同性（または忌神の戊午）なら帝王
+                // ※もし「干合している場合は帝王にしない」例外が別にある場合はここで制御
+                if (isSameGogyo || isBogo) {
+                    hasTeiou = true;
                 }
             }
 
-            if (!matchedPillar) {
-                const evalRes = evaluate(targetGod);
-                if (evalRes.match) {
-                    return { exists: true, pillar: null, valid: true, isBogo: false };
-                }
-                return { exists: false, pillar: null, valid: false, isBogo: false };
-            }
-
-            const shiGogyo = getG(foundShi);
-            const isEarthRoot = (shiGogyo === '土');
-            const isBogoException = isKiji && (foundKan === '戊' && foundShi === '午');
-
-            let isValid = true;
-            if (isEarthRoot) {
-                if (isBogoException) {
-                    isValid = true;
-                } else {
-                    isValid = false;
-                }
-            }
-
-            return { exists: true, pillar: matchedPillar, valid: isValid, isBogo: isBogoException, foundKan, foundShi };
+            return { toukan: hasToukan, teiou: hasTeiou };
         };
 
-        const p1Eval = evaluateGodWithRootCheck(shugoInfo.p1, false);
-        const i1Eval = evaluateGodWithRootCheck(shugoInfo.i1, true);
-
-        const checkToukan = (godChar) => {
-            if (!godChar) return false;
-            const godG = getG(godChar) || godChar;
-            return tenkanList.some(t => t === godChar || getG(t) === godG || getG(t.charAt(0)) === godG);
-        };
-
-        const isP1Toukan = p1Eval.exists && checkToukan(shugoInfo.p1);
-        const isI1Toukan = i1Eval.exists && checkToukan(shugoInfo.i1);
-
-        const isPillarClean = (pillar) => {
-            if (!pillar) return true;
-            const hasKango = kangoResultMsgs.some(m => m.includes(pillar));
-            if (hasKango) return false;
-            return true;
-        };
+        const i1Eval = evaluateGodAllPillars(shugoInfo.i1, true);
+        const p1Eval = evaluateGodAllPillars(shugoInfo.p1, false);
 
         // --- 忌神側の判定（最優先） ---
-        if (i1Eval.exists && i1Eval.valid && isPillarClean(i1Eval.pillar)) {
-            if (isI1Toukan) {
-                // ★ 帝王になるのは「戊午（ボゴ特例）」のときのみとし、戊申などの場合は確実に「忌神透干」にする
-                if (i1Eval.isBogo) {
-                    kijiTeiou = true;
-                } else {
-                    kijiToukan = true;
-                }
-            }
+        if (i1Eval.teiou) {
+            kijiTeiou = true;
+        } else if (i1Eval.toukan) {
+            kijiToukan = true;
         }
 
-        // --- 守護神側の判定 ---
-        if (!kijiTeiou && !kijiToukan && p1Eval.exists && p1Eval.valid && isPillarClean(p1Eval.pillar)) {
-            if (p1Eval.exists && p1Eval.isBogo) {
+        // --- 守護神側の判定（忌神が透干・帝王していない場合のみ） ---
+        if (!kijiTeiou && !kijiToukan) {
+            if (p1Eval.teiou) {
                 shugoTeiou = true;
-            } else if (isP1Toukan) {
+            } else if (p1Eval.toukan) {
                 shugoToukan = true;
             }
         }
