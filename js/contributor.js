@@ -4,6 +4,7 @@ window.CONTRIBUTOR_FIGURES = [
     { "name": "井深大", "birth": "1908-04-11", "death": "1997-12-19", "description": "ソニー共同創業者。" },
     { "name": "大隅良典", "birth": "1945-02-09", "death": "9999-12-31", "description": "生物学者。ノーベル賞。" },
     { "name": "大村智", "birth": "1935-07-12", "death": "9999-12-31", "description": "微生物学。ノーベル賞。" },
+    { "name": "大山倍達（ますたつ）", "birth": "1923-06-04", "death": "", "description": "四生格" },
     { "name": "緒方貞子", "birth": "1927-09-16", "death": "2019-10-22", "description": "国連難民高等弁務官。" },
     { "name": "小柴昌俊", "birth": "1926-09-19", "death": "2020-11-12", "description": "物理学者。ノーベル賞。" },
     { "name": "渋沢栄一", "birth": "1840-03-16", "death": "1931-11-11", "description": "資本主義の父。" },
