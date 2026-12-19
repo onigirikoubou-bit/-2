@@ -686,7 +686,7 @@ if (shugoshinArea && shugoshinContent && shugoInfo) {
     }
 
     // ==========================================
-    // 3. 守護神・忌神の帝王・透干 厳密判定
+    // 3. 守護神・忌神の帝王・透干 厳密判定（切り分け・フォールバック版）
     // ==========================================
     let shugoTeiou = false;
     let kijiTeiou = false;
@@ -694,54 +694,124 @@ if (shugoshinArea && shugoshinContent && shugoInfo) {
     let kijiToukan = false;
 
     if (shugoInfo) {
+        const gogyoAllMap = {
+    '甲': '木', '乙': '木', '寅': '木', '卯': '木', '木': '木',
+    '丙': '火', '丁': '火', '巳': '火', '午': '火', '火': '火',
+    '戊': '土', '己': '土', '辰': '土', '戌': '土', '丑': '土', '未': '土', '土': '土',
+    '庚': '金', '辛': '金', '申': '金', '酉': '金', '金': '金',
+    '壬': '水', '癸': '水', '亥': '水', '子': '水', '水': '水'
+};
+
+const getGogyoSafe = (char) => {
+    if (!char) return null;
+    return gogyoAllMap[char] || null;
+};
+
+        const safeYearEto = typeof trueYearEto === 'string' ? trueYearEto : '';
+        const safeMonthEto = typeof trueMonthEto === 'string' ? trueMonthEto : '';
+        const safeDayEto = typeof dayEto === 'string' ? dayEto : '';
+
         const pillarData = [
-            { key: '年', kan: nenkanChar, shi: typeof nenshi !== 'undefined' ? nenshi : '' },
-            { key: '月', kan: gekkanChar, shi: typeof gesshi !== 'undefined' ? gesshi : '' },
-            { key: '日', kan: nikkanChar, shi: typeof nishi !== 'undefined' ? nishi : '' }
+            {
+                key: '年',
+                kan: safeYearEto.charAt(0) || nenkanChar || '',
+                shi: safeYearEto.slice(-1) || (typeof nenshi !== 'undefined' ? nenshi : '')
+            },
+            {
+                key: '月',
+                kan: safeMonthEto.charAt(0) || gekkanChar || '',
+                shi: safeMonthEto.slice(-1) || (typeof gesshi !== 'undefined' ? gesshi : '')
+            },
+            {
+                key: '日',
+                kan: safeDayEto.charAt(0) || nikkanChar || '',
+                shi: safeDayEto.slice(-1) || (typeof nishi !== 'undefined' ? nishi : '')
+            }
         ];
 
-        // 該当する「すべての柱」を評価して返す関数
-        const evaluateGodAllPillars = (targetGod, isKiji = false) => {
-            if (!targetGod) return { toukan: false, teiou: false };
+        const matchesGod = (pillarKan, targetGod) => {
+            if (!pillarKan || !targetGod) return false;
+            if (pillarKan === targetGod) return true;
+            const kanG = getGogyoSafe(pillarKan);
+            const targetG = getGogyoSafe(targetGod) || targetGod;
+            return Boolean(kanG && targetG && kanG === targetG);
+        };
 
-            const targetGogyo = getG(targetGod) || targetGod;
+        const evaluateGodAllPillars = (targetGods, isKiji = false) => {
+            const gods = (Array.isArray(targetGods) ? targetGods : [targetGods]).filter(Boolean);
             let hasToukan = false;
             let hasTeiou = false;
+            const details = [];
 
-            for (const p of pillarData) {
-                if (!p.kan) continue;
-                const kanGogyo = getG(p.kan);
-                const isMatch = (p.kan === targetGod || kanGogyo === targetGogyo);
-                if (!isMatch) continue;
+            // 五行ごとの帝旺支（木=卯、火=午、金=酉、水=子 ※土は流派・別ルールで扱うため除外）
+            const teiouBranchByGogyo = {
+                '木': '卯',
+                '火': '午',
+                '金': '酉',
+                '水': '子'
+            };
+            const allBranches = pillarData.map(p => p.shi).filter(Boolean);
 
-                // 透干している（天干に存在する）
-                hasToukan = true;
+            for (const targetGod of gods) {
+                const targetGogyo = getGogyoSafe(targetGod) || targetGod;
+                const requiredTeiouBranch = teiouBranchByGogyo[targetGogyo] || null;
 
-                const shiGogyo = getG(p.shi);
-                const isSameGogyo = (kanGogyo && shiGogyo && kanGogyo === shiGogyo);
-                const isBogo = isKiji && (p.kan === '戊' && p.shi === '午');
+                for (const p of pillarData) {
+                    if (!matchesGod(p.kan, targetGod)) continue;
 
-                // 干合の有無にかかわらず、地支が同性（または忌神の戊午）なら帝王
-                // ※もし「干合している場合は帝王にしない」例外が別にある場合はここで制御
-                if (isSameGogyo || isBogo) {
-                    hasTeiou = true;
+                    hasToukan = true;
+
+                    const kanGogyo = getGogyoSafe(p.kan);
+                    const shiGogyo = getGogyoSafe(p.shi);
+                    const hasMatchingTeiouBranch = Boolean(
+                        requiredTeiouBranch && allBranches.includes(requiredTeiouBranch)
+                    );
+                    const isBogo = isKiji && (p.kan === '戊' && p.shi === '午');
+
+                    details.push({
+                        targetGod,
+                        targetGogyo,
+                        requiredTeiouBranch,
+                        pillar: p.key,
+                        kan: p.kan,
+                        shi: p.shi,
+                        kanGogyo,
+                        shiGogyo,
+                        hasMatchingTeiouBranch,
+                        isBogo
+                    });
+
+                    // 透干している状態で、該当五行の帝旺支が地支にある（または忌神の戊午）なら帝王
+                    if (hasMatchingTeiouBranch || isBogo) {
+                        hasTeiou = true;
+                    }
                 }
             }
 
-            return { toukan: hasToukan, teiou: hasTeiou };
+            return { toukan: hasToukan, teiou: hasTeiou, details };
         };
 
         const i1Eval = evaluateGodAllPillars(shugoInfo.i1, true);
+        const i2Eval = evaluateGodAllPillars(shugoInfo.i2, true);
         const p1Eval = evaluateGodAllPillars(shugoInfo.p1, false);
 
+console.log('【柱の中身】', JSON.stringify(pillarData), 'i1Details:', JSON.stringify(i1Eval.details));
+
+        console.log('【帝王/透干デバッグ詳細】', {
+            pillarData,
+            i1Eval,
+            i2Eval,
+            p1Eval
+        });
+
         // --- 忌神側の判定（最優先） ---
-        if (i1Eval.teiou) {
+        if (i1Eval.teiou || i2Eval.teiou) {
             kijiTeiou = true;
-        } else if (i1Eval.toukan) {
+        } else if (i1Eval.toukan || i2Eval.toukan) {
             kijiToukan = true;
         }
 
-        // --- 守護神側の判定（忌神が透干・帝王していない場合のみ） ---
+        // --- 守護神側の判定 ---
         if (!kijiTeiou && !kijiToukan) {
             if (p1Eval.teiou) {
                 shugoTeiou = true;
@@ -1886,33 +1956,70 @@ function showList(type) {
 });
     html += `</ul>`;
     displayArea.innerHTML = html;
+
+    // 枠内リストを先頭へ戻す
+    const area = document.getElementById('figure-display-area');
+    if (area) {
+        area.scrollTop = 0;
+    }
+
+    // エリア自体を画面上側へ移動（描画後に1回実行）
+    const section = document.querySelector('.bottom-category-area');
+    if (section) {
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                if (area) area.scrollTop = 0;
+                section.scrollIntoView({ block: 'start', behavior: 'auto' });
+            }, 50);
+        });
+    }
 }
 
-// ★ここが抜けていると Uncaught ReferenceError になります
 function reflectData(name, type) {
     // 共通関数でデータを取得
-    const data = getFigureData(type);
-    const item = data ? data.find(i => i.name === name) : null;
-    
-    if (!item || !item.birth) return;
-
-    const parts = item.birth.split('-');
-    document.getElementById('year-input').value = parts[0];
-    document.getElementById('month-input').value = parseInt(parts[1], 10);
-    document.getElementById('day-input').value = parseInt(parts[2], 10);
-    document.getElementById('comment-input').value = item.name;
+    const areaBefore = document.getElementById('figure-display-area');
+    const savedScrollTop = areaBefore ? areaBefore.scrollTop : 0;
 
     if (typeof performCalculation === 'function') {
         performCalculation();
     }
-}
+
+    const restoreListScroll = () => {
+        const area = document.getElementById('figure-display-area');
+        if (area && savedScrollTop > 0) {
+            area.scrollTop = savedScrollTop;
+        }
+    };
+
+    // 1. 計算直後の再描画で 0 に戻されるのを防ぐ
+    requestAnimationFrame(() => {
+        restoreListScroll();
+
+        // 2. 命式エリアへ移動したあとも、もう一度リスト枠内を復元
+        setTimeout(() => {
+            const meishikiArea =
+                document.getElementById('result-area') ||
+                document.getElementById('meishiki-area') ||
+                document.querySelector('.result-area');
+
+            if (meishikiArea) {
+                meishikiArea.scrollIntoView({ block: 'start', behavior: 'auto' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+
+            restoreListScroll();
+        }, 50);
+    });
+    
+} // ← reflectData の閉じカッコ
 
 // 過去履歴ボタンから呼び出される関数
 
 function showHistoryList() {
     const data = localStorage.getItem('searchHistory');
     const history = data ? JSON.parse(data) : []; // ← ここは全データ（最大30件）を取得
-    
+
     const displayArea = document.getElementById('figure-display-area');
     if (!displayArea) return;
 
@@ -1925,7 +2032,7 @@ function showHistoryList() {
     let html = `<ul style="list-style: none; padding: 0;">`;
     history.forEach((h, index) => {
         const titleText = h.comment || '個人鑑定';
-        
+
         html += `
             <li style="margin-bottom:10px; border-bottom:1px solid #ccc; padding:8px; cursor:pointer; background:#fff; border-radius:4px;" 
                 onclick='reflectHistory(${index})' 
@@ -1937,8 +2044,65 @@ function showHistoryList() {
     });
     html += `</ul>`;
     displayArea.innerHTML = html;
+
+const area = document.getElementById('figure-display-area');
+const savedScrollTop = area ? area.scrollTop : 0;
+
+if (typeof performCalculation === 'function') {
+    performCalculation();
 }
 
+requestAnimationFrame(() => {
+    if (area) area.scrollTop = savedScrollTop;
+
+    setTimeout(() => {
+        if (area) area.scrollTop = savedScrollTop;
+
+        const meishikiArea =
+            document.getElementById('result-area') ||
+            document.getElementById('meishiki-area') ||
+            document.querySelector('.result-area');
+
+        if (meishikiArea) {
+            meishikiArea.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }, 50);
+});
+
+}
+
+function scrollFigureAreaToTop() {
+    const area = document.getElementById('figure-display-area');
+    const section = document.querySelector('.bottom-category-area');
+
+    // 1. 枠内リストのスクロールを先頭へ
+    if (area) {
+        area.scrollTop = 0;
+    }
+
+    // 2. 描画確定後にページ／親コンテナを先頭付近へ移動
+    requestAnimationFrame(() => {
+        setTimeout(() => {
+            if (area) area.scrollTop = 0;
+
+            if (section) {
+                const rect = section.getBoundingClientRect();
+                const scrollMargin = 16; // 固定ヘッダーがある場合はその高さ＋余白に
+
+                // ウィンドウ全体のスクロールを動かす
+                window.scrollTo({
+                    top: Math.max(0, window.scrollY + rect.top - scrollMargin),
+                    behavior: 'auto' // まずは確実に動く 'auto' で確認
+                });
+
+                // 念のため scrollIntoView もフォールバック
+                section.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }
+        }, 50);
+    });
+}
 
 // 6. 下半ペインを閉じて元の命式だけの画面に戻す関数
 function closeBottomPane() {
